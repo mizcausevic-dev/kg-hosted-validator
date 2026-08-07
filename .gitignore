@@ -3,3 +3,6 @@ _schemas-merged.json
 _schemas-min.json
 _examples-min.json
 .DS_Store
+node_modules/
+.build/
+__pycache__/

@@ -11,32 +11,35 @@ The single-file static web app behind **[validator.kineticgain.com](https://vali
 3. It validates the document against the bundled JSON Schema 2020-12 document for that spec.
 4. The result panel shows pass/fail, the detected spec, the count of schema errors, and a per-error path + message list.
 
-All ten spec schemas are bundled into `index.html` at build time. The ajv validator is loaded over HTTPS from `esm.sh` at runtime (no `npm install`, no bundler).
+All twelve spec schemas are **precompiled at build time** into standalone, eval-free Ajv validator functions (bundled into `assets/validators.js`). Nothing is compiled in the browser, so the page runs under a strict Content-Security-Policy with **no `'unsafe-eval'`**.
 
 ## Architecture
 
-- **One file:** `index.html` (~96 KB). Contains markup, CSS, the schema bundle, the example bundle, and the JS that runs everything.
-- **AJV via ESM CDN:** `<script type="importmap">` maps `ajv` and `ajv-formats` to `esm.sh`. The module script imports `Ajv2020` and compiles each bundled schema once at page load.
-- **No build step:** the file is shipped as-is. To update schemas, run `make.py` (or the equivalent shell flow in `build.sh`) to regenerate `index.html` from the latest spec-repo schemas + examples.
+- **`index.html`:** markup, CSS, the example bundle, and the UI JS. Loads Monaco (editor) from `cdn.jsdelivr.net` and the precompiled validators from `/assets/validators.js` (same-origin).
+- **Precompiled validators, no runtime eval:** `build.mjs` compiles the 12 schemas via Ajv's standalone code generator (`code: { source: true, esm: true }` + `standaloneCode`), then esbuild bundles them with `ajv-formats` and `jsonc-parser` into `assets/validators.js` (a plain-JS IIFE exposing `window.__KG_VALIDATORS`). Because the validators are plain functions with no `new Function`/`eval`, they run under `script-src 'self'` with no `'unsafe-eval'` — the whole reason for the build step.
+- **Build step:** `npm ci && npm run build` regenerates `assets/validators.js` + `index.html` from the sibling spec repos and `template.html`.
 
 ## Local development
 
 ```bash
-# Serve over plain HTTP so import maps + ESM work
+npm ci
+npm run build
+# Serve over plain HTTP so same-origin /assets/* resolve
 python -m http.server 8765 --bind 127.0.0.1
 # Then open http://127.0.0.1:8765/
 ```
 
-Editing `index.html` and refreshing is enough — there's no compile or bundle step.
+To exercise the strict-CSP behavior locally, serve with the production CSP header (e.g. a tiny static server that sets `Content-Security-Policy`), since `.htaccess` is Apache-only.
 
-## Rebuilding the schemas / examples bundle
+## Rebuilding after a spec changes
 
-The `index.html` file embeds two JSON blobs:
+`build.mjs` reads each spec's schema + one canonical example from the sibling spec repos (`../<spec-repo>/…`), normalizes every `$schema` to JSON Schema 2020-12, compiles the standalone validators, and substitutes the example bundle into `template.html`. Just run:
 
-- `schemas-blob`: the 10 spec schemas, keyed by short name (`aeo`, `clinical-ai-card`, …).
-- `examples-blob`: one canonical example per spec, used by the "Try an example" pills.
+```bash
+npm run build
+```
 
-When upstream specs change, regenerate these blobs from the spec repos and re-substitute into the template. See `build.md` for the exact reproducible recipe.
+The build fails loudly if any input is missing or if the generated bundle ever contains `eval`/`new Function` (which would break under the strict CSP).
 
 ## Deploy
 

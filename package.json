@@ -1,0 +1,16 @@
+{
+  "name": "kg-hosted-validator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Single-file static validator for the Kinetic Gain Protocol Suite. Compiles the 12 Suite JSON Schemas into standalone (eval-free) Ajv validators at build time so the page runs under a strict CSP with no 'unsafe-eval'.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "esbuild": "^0.28.1",
+    "jsonc-parser": "^3.3.1"
+  }
+}

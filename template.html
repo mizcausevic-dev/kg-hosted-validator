@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#070b16" />
+  <meta name="theme-color" content="#0B0C10" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>Kinetic Gain Suite Validator — verify any vendor's AI governance JSON</title>
   <meta name="description" content="Paste any Kinetic Gain Protocol Suite JSON document. Get a procurement-grade validation report with inline error markers. Free, zero-install, in-browser." />
   <meta name="robots" content="index, follow" />
@@ -15,50 +16,52 @@
   <meta property="og:title" content="Kinetic Gain Suite Validator" />
   <meta property="og:description" content="Paste any AI governance JSON — AI Entity Card, Clinical AI Card, AI Incident Card, Classroom AUP, Student Disclosure, and seven other Kinetic Gain Protocol Suite specs. Get inline schema errors with line numbers." />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- Self-hosted estate type (Space Grotesk + JetBrains Mono). No cross-origin
+       font requests, so the page holds under the strict CSP `font-src 'self'`. -->
+  <link rel="stylesheet" href="/assets/fonts.css" />
 
   <style>
+    /* Kinetic Gain estate BERT (bert-dark) skin. Canonical tokens:
+       bg #0B0C10 · panel #1F2833 · text #C5C6C7 · accent #66FCF1 · teal #45A29E. */
     :root {
-      --ink:        #e2e8f0;
-      --ink-soft:   #94a3b8;
-      --muted:      #64748b;
-      --cream:      #070b16;
-      --paper:      #0f172a;
-      --line:       rgba(148, 163, 184, .18);
-      --line-strong:rgba(148, 163, 184, .32);
-      --gold:       #93c5fd;
-      --copper:     #60a5fa;
-      --sage:       #34d399;
-      --emerald:    #34d399;
-      --rose:       #fb7185;
-      --amber:      #fbbf24;
-      --surface:    rgba(148, 163, 184, .55);
-      --surface-strong: rgba(148, 163, 184, .80);
-      --shadow:     0 18px 38px rgba(0, 0, 0, .08);
-      --shadow-lg:  0 28px 56px rgba(0, 0, 0, .14);
+      --ink:        #C5C6C7;
+      --ink-soft:   #8A8B8C;
+      --muted:      #5B6166;
+      --cream:      #0B0C10;
+      --paper:      #1F2833;
+      --line:       rgba(102, 252, 241, .14);
+      --line-strong:rgba(102, 252, 241, .28);
+      --gold:       #8FFDF5;
+      --copper:     #66FCF1;
+      --sage:       #45A29E;
+      --emerald:    #45A29E;
+      --rose:       #FF6B6B;
+      --amber:      #FFB454;
+      --surface:    rgba(102, 252, 241, .045);
+      --surface-strong: rgba(102, 252, 241, .08);
+      --shadow:     0 18px 38px rgba(0, 0, 0, .35);
+      --shadow-lg:  0 28px 56px rgba(0, 0, 0, .45);
       --radius:     14px;
       --radius-lg:  22px;
       --radius-xl:  32px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --ink:        #e2e8f0;
-        --ink-soft:   #94a3b8;
-        --muted:      #64748b;
-        --cream:      #070b16;
-        --paper:      #0f172a;
-        --line:       rgba(148, 163, 184, .12);
-        --line-strong:rgba(148, 163, 184, .22);
-        --surface:    rgba(148, 163, 184, .04);
-        --surface-strong: rgba(148, 163, 184, .07);
+        --ink:        #C5C6C7;
+        --ink-soft:   #8A8B8C;
+        --muted:      #5B6166;
+        --cream:      #0B0C10;
+        --paper:      #1F2833;
+        --line:       rgba(102, 252, 241, .14);
+        --line-strong:rgba(102, 252, 241, .28);
+        --surface:    rgba(102, 252, 241, .045);
+        --surface-strong: rgba(102, 252, 241, .08);
       }
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
-      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
       background: var(--cream);
       color: var(--ink);
       line-height: 1.55;
@@ -82,13 +85,13 @@
       margin-bottom: 12px;
     }
     h1 {
-      font-family: 'Manrope', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: clamp(28px, 4vw, 42px);
       line-height: 1.1;
       margin: 0 0 12px;
       letter-spacing: -.02em;
     }
-    h1 .serif { font-family: 'Instrument Serif', serif; font-weight: 400; }
+    h1 .serif { color: var(--copper); font-weight: 500; }
     .lede { color: var(--ink-soft); font-size: 17px; max-width: 720px; margin: 0; }
 
     .pair {
@@ -182,7 +185,7 @@
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-weight: 700;
     }
-    .auto-indicator .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 0 3px rgba(52, 211, 153, .15); }
+    .auto-indicator .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 0 3px rgba(69, 162, 158, .20); }
     .auto-indicator.busy .dot { background: var(--amber); animation: pulse 1s ease-in-out infinite; }
     @keyframes pulse { 50% { opacity: .4; } }
 
@@ -215,9 +218,9 @@
       background: var(--surface-strong);
       overflow: hidden;
     }
-    .hero.pass { background: linear-gradient(135deg, rgba(16, 185, 129, .15), rgba(52, 211, 153, .06)); border-color: rgba(16, 185, 129, .35); }
-    .hero.fail { background: linear-gradient(135deg, rgba(251, 113, 133, .14), rgba(251, 191, 36, .04)); border-color: rgba(251, 113, 133, .35); }
-    .hero.warn { background: linear-gradient(135deg, rgba(251, 191, 36, .15), rgba(148, 163, 184, .04)); border-color: rgba(251, 191, 36, .40); }
+    .hero.pass { background: linear-gradient(135deg, rgba(69, 162, 158, .18), rgba(102, 252, 241, .05)); border-color: rgba(69, 162, 158, .40); }
+    .hero.fail { background: linear-gradient(135deg, rgba(255, 107, 107, .14), rgba(255, 180, 84, .04)); border-color: rgba(255, 107, 107, .35); }
+    .hero.warn { background: linear-gradient(135deg, rgba(255, 180, 84, .15), rgba(102, 252, 241, .04)); border-color: rgba(255, 180, 84, .40); }
     .hero.idle { background: var(--surface); border-color: var(--line); }
 
     .hero-label {
@@ -241,7 +244,7 @@
       font-size: 200px; font-weight: 800; line-height: 1;
       letter-spacing: -.08em;
       opacity: .07; pointer-events: none;
-      font-family: 'Instrument Serif', serif;
+      font-family: 'Space Grotesk', sans-serif;
     }
     .hero.pass .hero-decoration { color: var(--emerald); }
     .hero.fail .hero-decoration { color: var(--rose); }
@@ -317,7 +320,7 @@
     <header class="top">
       <div class="kicker">Kinetic Gain Protocol Suite</div>
       <h1>Validate any AI governance JSON, <span class="serif">in your browser.</span></h1>
-      <p class="lede">Paste a vendor's AI Entity Card, Clinical AI Card, Classroom AUP, Student Disclosure, Tool Disclosure, or any of the eleven Kinetic Gain Suite documents. The validator detects which spec it belongs to via its version field, then checks it against the canonical JSON Schema. Errors surface as inline markers in the editor, with line numbers. No upload, no server, no signup.</p>
+      <p class="lede">Paste a vendor's AI Entity Card, Clinical AI Card, Classroom AUP, Student Disclosure, Tool Disclosure, or any of the twelve Kinetic Gain Suite documents. The validator detects which spec it belongs to via its version field, then checks it against the canonical JSON Schema. Errors surface as inline markers in the editor, with line numbers. No upload, no server, no signup.</p>
     </header>
 
     <div class="pair">
@@ -354,9 +357,9 @@
             <div class="hero-decoration">○</div>
             <div class="hero-label">Ready</div>
             <h2 class="hero-title">Paste Suite JSON</h2>
-            <p class="hero-detail">Validation runs automatically as you type. All eleven spec schemas are bundled with this page — nothing is uploaded.</p>
+            <p class="hero-detail">Validation runs automatically as you type. All twelve spec schemas are bundled with this page — nothing is uploaded.</p>
           </div>
-          <p class="hint">The version field at the top level of your document selects which of the eleven spec schemas validates it. Errors include both the JSON path and the line number for easy navigation.</p>
+          <p class="hint">The version field at the top level of your document selects which of the twelve spec schemas validates it. Errors include both the JSON path and the line number for easy navigation.</p>
         </div>
       </section>
     </div>
@@ -374,7 +377,6 @@
     </footer>
   </div>
 
-  <script type="application/json" id="schemas-blob">__SCHEMAS_PLACEHOLDER__</script>
   <script type="application/json" id="examples-blob">__EXAMPLES_PLACEHOLDER__</script>
 
   <!-- Monaco editor via CDN. AMD-style loader; workers run via a data-URL shim so
@@ -434,12 +436,12 @@
               { token: 'delimiter',         foreground: '64748b' }
             ],
             colors: {
-              'editor.background':              '#0f172a',
-              'editor.foreground':              '#e2e8f0',
-              'editorLineNumber.foreground':    '#475569',
-              'editor.lineHighlightBackground': '#0f1d33',
-              'editor.selectionBackground':     '#1e3a5f',
-              'editorGutter.background':        '#070b16'
+              'editor.background':              '#0B0C10',
+              'editor.foreground':              '#C5C6C7',
+              'editorLineNumber.foreground':    '#3A4048',
+              'editor.lineHighlightBackground': '#12181d',
+              'editor.selectionBackground':     '#123c39',
+              'editorGutter.background':        '#0B0C10'
             }
           });
           // We use AJV for validation, so disable Monaco's built-in JSON validator.
@@ -482,21 +484,14 @@
     });
   </script>
 
-  <script type="importmap">
-  {
-    "imports": {
-      "ajv":          "https://esm.sh/ajv@8/dist/2020",
-      "ajv-formats":  "https://esm.sh/ajv-formats@3",
-      "jsonc-parser": "https://esm.sh/jsonc-parser@3"
-    }
-  }
-  </script>
+  <!-- Precompiled, eval-free validators: the 12 Suite JSON Schemas compiled to
+       standalone Ajv functions (Ajv standalone code-gen + esbuild), bundled with
+       ajv-formats + jsonc-parser. Plain JS, no runtime `new Function`/eval, so it
+       runs under the strict CSP `script-src 'self'` (no 'unsafe-eval'). Built by
+       build.mjs; exposes window.__KG_VALIDATORS. Loads before the module below. -->
+  <script src="/assets/validators.js"></script>
 
   <script type="module">
-    import Ajv2020 from "ajv";
-    import addFormats from "ajv-formats";
-    import { parseTree, findNodeAtLocation } from "jsonc-parser";
-
     await window.kgEditorReady;
     const editor = window.kgEditor;
     const monaco = window.kgMonaco;
@@ -512,17 +507,16 @@
       { versionField: "aup_version",              schemaKey: "aup",                   displayName: "Classroom AI AUP" },
       { versionField: "clinical_ai_card_version", schemaKey: "clinical-ai-card",      displayName: "Clinical AI Card" },
       { versionField: "incident_card_version",    schemaKey: "incident-card",         displayName: "AI Incident Card" },
-      { versionField: "decision_card_version",    schemaKey: "decision-card",         displayName: "AI Procurement Decision Card" }
+      { versionField: "decision_card_version",    schemaKey: "decision-card",         displayName: "AI Procurement Decision Card" },
+      { versionField: "claims_card_version",       schemaKey: "claims-decision-card",  displayName: "AI Claims Decision Card" }
     ];
 
-    const schemas  = JSON.parse(document.getElementById("schemas-blob").textContent);
     const examples = JSON.parse(document.getElementById("examples-blob").textContent);
 
-    const ajv = new Ajv2020({ strict: false, allErrors: true, allowUnionTypes: true });
-    addFormats(ajv);
-    const validators = Object.fromEntries(
-      Object.entries(schemas).map(([key, schema]) => [key, ajv.compile(schema)])
-    );
+    // Precompiled, eval-free validators + jsonc-parser helpers, loaded from
+    // /assets/validators.js before this module runs (see build.mjs). No runtime
+    // Ajv compilation, so nothing here trips the strict CSP's lack of 'unsafe-eval'.
+    const { validators, parseTree, findNodeAtLocation } = window.__KG_VALIDATORS;
 
     function detectSpec(doc) {
       if (doc === null || typeof doc !== "object" || Array.isArray(doc)) return null;
@@ -662,8 +656,8 @@
 
     function showIdle() {
       setResult(
-        renderHero("idle", "Ready", "Paste Suite JSON", "Validation runs automatically as you type. All eleven spec schemas are bundled with this page — nothing is uploaded.")
-        + `<p class="hint">The version field at the top level of your document selects which of the eleven spec schemas validates it. Errors include both the JSON path and the line number in the editor for easy navigation.</p>`,
+        renderHero("idle", "Ready", "Paste Suite JSON", "Validation runs automatically as you type. All twelve spec schemas are bundled with this page — nothing is uploaded.")
+        + `<p class="hint">The version field at the top level of your document selects which of the twelve spec schemas validates it. Errors include both the JSON path and the line number in the editor for easy navigation.</p>`,
         null,
         "idle"
       );
@@ -698,7 +692,7 @@
       if (!spec) {
         const fields = SPECS.map((s) => `<code>${escapeHtml(s.versionField)}</code>`).join(", ");
         setResult(
-          renderHero("warn", "Unrecognized document", "No Suite version field", "Add one of the ten Suite version fields at the top level of your JSON to validate.")
+          renderHero("warn", "Unrecognized document", "No Suite version field", "Add one of the twelve Suite version fields at the top level of your JSON to validate.")
           + renderMetaStrip([
               ["Expected one of", `<span style="font-size:11px;line-height:1.6;">${fields}</span>`]
             ]),
