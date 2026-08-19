@@ -94,6 +94,38 @@
     h1 .serif { color: var(--copper); font-weight: 500; }
     .lede { color: var(--ink-soft); font-size: 17px; max-width: 720px; margin: 0; }
 
+    /* "Explain this page" register toggle — Tech / Non-Tech / Layman. All three
+       registers ship in the raw HTML (progressive enhancement: a no-JS visitor
+       sees the tech register, this page's real original lede, unchanged). The
+       chosen register persists across a session via localStorage. Pattern and
+       localStorage key match suite.kineticgain.com's explain-toggle so a reader
+       who sets "Layman" there also gets it here. */
+    .explain-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 1.1rem; }
+    .explain-toggle-label { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .explain-chip {
+      display: inline-flex; align-items: center; font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px; letter-spacing: 0.01em; min-height: 36px; padding: 0.4rem 0.85rem;
+      border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft);
+      cursor: pointer; transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .explain-chip:hover { color: var(--ink); border-color: var(--line-strong); }
+    .explain-chip:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+    .explain-chip[aria-pressed="true"] { background: var(--copper); border-color: var(--copper); color: #06181a; font-weight: 700; }
+
+    .send-to-llm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; }
+    .send-to-llm-label { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+    .send-to-llm-btn {
+      font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.02em;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper);
+      color: var(--ink-soft); text-decoration: none; transition: color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+    .send-to-llm-btn:hover { color: var(--ink); border-color: var(--line-strong); transform: translateY(-1px); text-decoration: none; }
+    .send-to-llm-btn:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .explain-chip, .send-to-llm-btn { transition: none; }
+      .send-to-llm-btn:hover { transform: none; }
+    }
+
     .pair {
       display: grid;
       grid-template-columns: 1.1fr .9fr;
@@ -320,7 +352,16 @@
     <header class="top">
       <div class="kicker">Kinetic Gain Protocol Suite</div>
       <h1>Validate any AI governance JSON, <span class="serif">in your browser.</span></h1>
-      <p class="lede">Paste a vendor's AI Entity Card, Clinical AI Card, Classroom AUP, Student Disclosure, Tool Disclosure, or any of the twelve Kinetic Gain Suite documents. The validator detects which spec it belongs to via its version field, then checks it against the canonical JSON Schema. Errors surface as inline markers in the editor, with line numbers. No upload, no server, no signup.</p>
+      <div class="explain-toggle" role="group" aria-label="Explain this page">
+        <span class="explain-toggle-label">Explain this page:</span>
+        <button type="button" class="explain-chip" data-register="tech" aria-pressed="true">Tech</button>
+        <button type="button" class="explain-chip" data-register="nontech" aria-pressed="false">Non-Tech</button>
+        <button type="button" class="explain-chip" data-register="layman" aria-pressed="false">Layman</button>
+      </div>
+      <p class="lede explain-text" data-register-text="tech">Paste a vendor's AI Entity Card, Clinical AI Card, Classroom AUP, Student Disclosure, Tool Disclosure, or any of the twelve Kinetic Gain Suite documents. The validator detects which spec it belongs to via its version field, then checks it against the canonical JSON Schema. Errors surface as inline markers in the editor, with line numbers. No upload, no server, no signup.</p>
+      <p class="lede explain-text" data-register-text="nontech" hidden>Paste in an AI vendor's disclosure document, one of twelve standard formats covering things like AI system cards, clinical AI use, classroom AI policies, or student AI disclosures, and this tool checks it against the official rules for that document type. It figures out which rules apply automatically, then tells you exactly what's missing or wrong, with the line number, so you don't have to read the technical spec yourself. Nothing you paste is uploaded anywhere or saved. No account needed.</p>
+      <p class="lede explain-text" data-register-text="layman" hidden>Think of this like a spell-checker, but for AI paperwork. A company writes up a form describing what their AI does and doesn't do. You paste that form in here, and this tool checks it follows the rules, and points out anything that's missing or wrong. It works right in your browser. Nothing you type gets sent to a server or saved anywhere.</p>
+      <div class="send-to-llm" data-prompt="Please explain and summarize the key takeaways of this page:"></div>
     </header>
 
     <div class="pair">
@@ -376,6 +417,79 @@
       <small>The Kinetic Gain Protocol Suite. Seventeen open JSON specifications (twelve implemented by the unified MCP server) for trustworthy AI in regulated verticals (EdTech, HealthTech, cross-cutting incidents). Specs and SDKs are MIT-licensed; reference implementations like mcp-kinetic-gain are AGPL-3.0. © 2026 Miz Causevic / Kinetic Gain LLC.</small>
     </footer>
   </div>
+
+  <script>
+    /* "Explain this page" register toggle. Same behavior and storage key as
+       suite.kineticgain.com's explain-toggle: progressive enhancement (raw
+       HTML already shows the tech register; JS only handles switching), and
+       the choice persists across a session so a Layman pick elsewhere sticks
+       here too. */
+    (function () {
+      "use strict";
+      var STORAGE_KEY = "kg-explain-register";
+      var VALID = { tech: true, nontech: true, layman: true };
+      var chips = [].slice.call(document.querySelectorAll(".explain-chip"));
+      var texts = [].slice.call(document.querySelectorAll(".explain-text"));
+      function applyRegister(register) {
+        texts.forEach(function (el) {
+          el.hidden = el.getAttribute("data-register-text") !== register;
+        });
+        chips.forEach(function (chip) {
+          var active = chip.getAttribute("data-register") === register;
+          chip.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+      if (chips.length && texts.length) {
+        var saved = null;
+        try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        applyRegister(saved && VALID[saved] ? saved : "tech");
+        chips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            var register = chip.getAttribute("data-register") || "tech";
+            applyRegister(register);
+            try { localStorage.setItem(STORAGE_KEY, register); } catch (e) {}
+          });
+        });
+      }
+    })();
+
+    /* "Send to LLM" deep-linking — mirrors suite.kineticgain.com's send-to-llm.js.
+       Opens the visitor's own AI chat client in a new tab with the page URL and
+       a short prompt pre-filled via each platform's documented query param. No
+       page content is read or sent by this script; the target LLM fetches the
+       URL itself via its own browsing/retrieval. */
+    (function () {
+      "use strict";
+      function buildLinks(pageUrl, promptText) {
+        var q = encodeURIComponent(promptText + " " + pageUrl);
+        return [
+          { key: "chatgpt", label: "ChatGPT", href: "https://chatgpt.com/?q=" + q },
+          { key: "claude", label: "Claude", href: "https://claude.ai/new?q=" + q },
+          { key: "perplexity", label: "Perplexity", href: "https://www.perplexity.ai/search?q=" + q },
+          { key: "gemini", label: "Gemini", href: "https://gemini.google.com/app?text=" + q }
+        ];
+      }
+      [].slice.call(document.querySelectorAll(".send-to-llm")).forEach(function (container) {
+        var pageUrl = window.location.href;
+        var promptText = container.getAttribute("data-prompt") ||
+          "Please explain and summarize the key takeaways of this page:";
+        var links = buildLinks(pageUrl, promptText);
+        var label = document.createElement("span");
+        label.className = "send-to-llm-label";
+        label.textContent = "Send to:";
+        container.appendChild(label);
+        links.forEach(function (link) {
+          var a = document.createElement("a");
+          a.className = "send-to-llm-btn send-to-llm-btn--" + link.key;
+          a.href = link.href;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = link.label;
+          container.appendChild(a);
+        });
+      });
+    })();
+  </script>
 
   <script type="application/json" id="examples-blob">__EXAMPLES_PLACEHOLDER__</script>
 
